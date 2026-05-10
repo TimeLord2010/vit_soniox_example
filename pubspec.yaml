@@ -36,6 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   get_it: ^7.2.0
   shared_preferences: ^2.2.2
+  flutter_riverpod: ^2.4.0
   web_socket_channel: ^3.0.3
   gap: ^3.0.1
   record: ^6.2.0
