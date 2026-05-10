@@ -26,11 +26,17 @@ class SonioxWebsocket extends ChangeNotifier {
     notifyListeners();
   }
 
-  final finalTranscriptionController = StreamController<String>.broadcast();
+  final _finalTranscriptionController = StreamController<String>.broadcast();
+  final _nonFinaltranscriptionController = StreamController<String>.broadcast();
   final _rawMessageController = StreamController<String>.broadcast();
 
   /// Stream broadcasting raw JSON messages received from the WebSocket.
   Stream<String> get rawMessages => _rawMessageController.stream;
+
+  Stream<String> get finalTranscription => _finalTranscriptionController.stream;
+  Stream<String> get nonFinaltranscription {
+    return _nonFinaltranscriptionController.stream;
+  }
 
   WebSocketChannel? _channel;
 
@@ -108,7 +114,8 @@ class SonioxWebsocket extends ChangeNotifier {
     isConnected = false;
     isConnecting = false;
     _channel?.sink.close(status.goingAway);
-    finalTranscriptionController.close();
+    _finalTranscriptionController.close();
+    _nonFinaltranscriptionController.close();
     _rawMessageController.close();
     _channel = null;
   }

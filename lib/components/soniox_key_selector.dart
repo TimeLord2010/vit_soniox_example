@@ -21,9 +21,7 @@ class _SonioxKeySelectorState extends ConsumerState<SonioxKeySelector> {
   }
 
   Future<void> _loadKey() async {
-    final key = await LocalStorage.getSonioxKey();
-    // Initialize provider with persisted key
-    ref.read(sonioxKeyProvider.notifier).state = key;
+    final key = ref.read(sonioxKeyProvider.notifier).state;
     if (key != null) {
       _controller.text = key;
     }

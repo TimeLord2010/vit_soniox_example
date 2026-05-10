@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
+import 'package:soniox_sandbox/components/transcription_viewer.dart';
+import 'package:soniox_sandbox/local_storage.dart';
 
 import 'components/events_list.dart';
 import 'components/soniox_key_selector.dart';
@@ -39,6 +41,17 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
   SonioxWebsocket? _webSocket;
 
   bool get isConnected => _webSocket?.isConnected ?? false;
+
+  @override
+  void initState() {
+    _loadKey();
+    super.initState();
+  }
+
+  Future<void> _loadKey() async {
+    final key = await LocalStorage.getSonioxKey();
+    ref.read(sonioxKeyProvider.notifier).state = key;
+  }
 
   @override
   void dispose() {
@@ -83,13 +96,20 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Mensagens',
+                    'Transcrição',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   SizedBox(height: 10),
-                  Expanded(child: Placeholder()),
+                  Expanded(
+                    child: TranscriptionViewer(
+                      finalTranscriptionStream:
+                          _webSocket?.finalTranscription ?? Stream.empty(),
+                      nonFinalTranscriptionStream:
+                          _webSocket?.nonFinaltranscription ?? Stream.empty(),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -125,6 +145,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
 
   IconButton _connectButton() {
     final savedKey = ref.watch(sonioxKeyProvider);
+    debugPrint('Saved key: $savedKey');
     return IconButton(
       icon: Icon(
         isConnected ? Icons.wifi_off : Icons.wifi,
