@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 
+import 'components/events_list.dart';
 import 'components/soniox_key_selector.dart';
 import 'locator.dart';
 import 'providers/soniox_key_provider.dart';
@@ -53,10 +54,46 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
         actions: [_apiKeyButton(), Gap(5), _connectButton(), Gap(10)],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
+        padding: const EdgeInsets.all(10.0),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [],
+          spacing: 10,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Eventos do WebSocket',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  Expanded(
+                    child: EventsList(
+                      stream: _webSocket?.rawMessages ?? Stream<String>.empty(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Mensagens',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  Expanded(child: Placeholder()),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
