@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gap/gap.dart';
 
 import 'components/soniox_key_selector.dart';
 import 'locator.dart';
@@ -53,48 +54,56 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.vpn_key),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (_) => AlertDialog(
-                  title: Text('Mudar chave do soniox'),
-                  contentPadding: EdgeInsets.zero,
-                  content: const SonioxKeySelector(),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Close'),
-                    ),
-                  ],
-                ),
-              );
-            },
+            onPressed: isConnected
+                ? null
+                : () {
+                    showDialog(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: Text('Mudar chave do soniox'),
+                        contentPadding: EdgeInsets.zero,
+                        content: const SonioxKeySelector(),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Close'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
           ),
+          Gap(5),
+          IconButton(
+            icon: Icon(
+              isConnected ? Icons.wifi_off : Icons.wifi,
+              color: isConnected ? Colors.red : null,
+            ),
+            onPressed: isConnected
+                ? () async {
+                    _webSocket?.disconnect();
+                    _webSocket?.dispose();
+                    _webSocket = null;
+                    setState(() {});
+                  }
+                : (savedKey == null || savedKey.isEmpty
+                      ? null
+                      : () async {
+                          _webSocket?.dispose();
+                          _webSocket = SonioxWebsocket(sonioxKey: savedKey);
+                          _webSocket!.addListener(() => setState(() {}));
+                          _webSocket!.connect();
+                          setState(() {});
+                        }),
+          ),
+          Gap(10),
         ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (isConnected)
-              const Text(
-                'Server connected!',
-                style: TextStyle(color: Colors.green),
-              )
-            else
-              ElevatedButton(
-                onPressed: () async {
-                  if (savedKey == null) return;
-                  _webSocket?.dispose();
-                  _webSocket = SonioxWebsocket(sonioxKey: savedKey);
-                  _webSocket!.addListener(() => setState(() {}));
-                  _webSocket!.connect();
-                  setState(() {});
-                },
-                child: const Text('Connect to server'),
-              ),
-          ],
+          children: [],
         ),
       ),
     );
