@@ -47,57 +47,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final savedKey = ref.watch(sonioxKeyProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.vpn_key),
-            onPressed: isConnected
-                ? null
-                : () {
-                    showDialog(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: Text('Mudar chave do soniox'),
-                        contentPadding: EdgeInsets.zero,
-                        content: const SonioxKeySelector(),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('Close'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-          ),
-          Gap(5),
-          IconButton(
-            icon: Icon(
-              isConnected ? Icons.wifi_off : Icons.wifi,
-              color: isConnected ? Colors.red : null,
-            ),
-            onPressed: isConnected
-                ? () async {
-                    _webSocket?.disconnect();
-                    _webSocket?.dispose();
-                    _webSocket = null;
-                    setState(() {});
-                  }
-                : (savedKey == null || savedKey.isEmpty
-                      ? null
-                      : () async {
-                          _webSocket?.dispose();
-                          _webSocket = SonioxWebsocket(sonioxKey: savedKey);
-                          _webSocket!.addListener(() => setState(() {}));
-                          _webSocket!.connect();
-                          setState(() {});
-                        }),
-          ),
-          Gap(10),
-        ],
+        actions: [_apiKeyButton(), Gap(5), _connectButton(), Gap(10)],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -106,6 +59,56 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
           children: [],
         ),
       ),
+    );
+  }
+
+  IconButton _apiKeyButton() {
+    return IconButton(
+      icon: const Icon(Icons.vpn_key),
+      onPressed: isConnected
+          ? null
+          : () {
+              showDialog(
+                context: context,
+                builder: (_) => AlertDialog(
+                  title: Text('Mudar chave do soniox'),
+                  contentPadding: EdgeInsets.zero,
+                  content: const SonioxKeySelector(),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Close'),
+                    ),
+                  ],
+                ),
+              );
+            },
+    );
+  }
+
+  IconButton _connectButton() {
+    final savedKey = ref.watch(sonioxKeyProvider);
+    return IconButton(
+      icon: Icon(
+        isConnected ? Icons.wifi_off : Icons.wifi,
+        color: isConnected ? Colors.red : null,
+      ),
+      onPressed: isConnected
+          ? () async {
+              _webSocket?.disconnect();
+              _webSocket?.dispose();
+              _webSocket = null;
+              setState(() {});
+            }
+          : (savedKey == null || savedKey.isEmpty
+                ? null
+                : () async {
+                    _webSocket?.dispose();
+                    _webSocket = SonioxWebsocket(sonioxKey: savedKey);
+                    _webSocket!.addListener(() => setState(() {}));
+                    _webSocket!.connect();
+                    setState(() {});
+                  }),
     );
   }
 }

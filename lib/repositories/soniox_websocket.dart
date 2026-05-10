@@ -27,6 +27,10 @@ class SonioxWebsocket extends ChangeNotifier {
   }
 
   final finalTranscriptionController = StreamController<String>.broadcast();
+  final _rawMessageController = StreamController<String>.broadcast();
+
+  /// Stream broadcasting raw JSON messages received from the WebSocket.
+  Stream<String> get rawMessages => _rawMessageController.stream;
 
   WebSocketChannel? _channel;
 
@@ -67,14 +71,19 @@ class SonioxWebsocket extends ChangeNotifier {
 
       channel.stream.listen((message) {
         debugPrint('---- received: $message');
-        if (message case {
+        _rawMessageController.add(message);
+
+        // Decode JSON string into a map
+        final decoded = jsonDecode(message);
+
+        if (decoded case {
           'error_code': String errorCode,
           'error_message': String errorMessage,
         }) {
           debugPrint('Error $errorCode: $errorMessage');
-        } else if (message case {'finished': bool finished} when finished) {
+        } else if (decoded case {'finished': bool finished} when finished) {
           debugPrint('Finished!');
-        } else if (message case {
+        } else if (decoded case {
           'tokens': List tokens,
         } when tokens.isNotEmpty) {
           for (var token in tokens) {
@@ -99,6 +108,8 @@ class SonioxWebsocket extends ChangeNotifier {
     isConnected = false;
     isConnecting = false;
     _channel?.sink.close(status.goingAway);
+    finalTranscriptionController.close();
+    _rawMessageController.close();
     _channel = null;
   }
 
