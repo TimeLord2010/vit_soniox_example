@@ -57,22 +57,18 @@ class _SonioxKeySelectorState extends ConsumerState<SonioxKeySelector> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        spacing: 10,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  decoration: const InputDecoration(labelText: 'Soniox Key'),
-                ),
-              ),
-              _saveSonioxKeyButton(),
-              _deleteSonioxKeyButton(),
-            ],
+          Expanded(
+            child: TextField(
+              controller: _controller,
+              decoration: const InputDecoration(labelText: 'Soniox Key'),
+            ),
           ),
+          _saveSonioxKeyButton(),
+          _deleteSonioxKeyButton(),
         ],
       ),
     );
