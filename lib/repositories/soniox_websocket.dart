@@ -1,19 +1,30 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/status.dart' as status;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
-class SonioxWebsocket {
+class SonioxWebsocket extends ChangeNotifier {
   final String sonioxKey;
 
   SonioxWebsocket({required this.sonioxKey});
 
   // MARK: State
 
-  bool isConnected = false;
+  bool _isConnected = false;
+  bool get isConnected => _isConnected;
+  set isConnected(bool value) {
+    _isConnected = value;
+    notifyListeners();
+  }
 
-  bool isConnecting = false;
+  bool _isConnecting = false;
+  bool get isConnecting => _isConnecting;
+  set isConnecting(bool value) {
+    _isConnecting = value;
+    notifyListeners();
+  }
 
   final finalTranscriptionController = StreamController<String>.broadcast();
 
@@ -46,8 +57,9 @@ class SonioxWebsocket {
     try {
       await channel.ready.timeout(Duration(seconds: 5));
       isConnected = true;
+      isConnecting = false;
 
-      _channel?.sink.add({
+      _send({
         'api_key': sonioxKey,
         'model': model,
         'audio_format': audioFormat,
@@ -92,5 +104,9 @@ class SonioxWebsocket {
 
   void addAudio(Uint8List data) {
     _channel?.sink.add(data);
+  }
+
+  void _send(Map<String, dynamic> data) {
+    _channel?.sink.add(jsonEncode(data));
   }
 }

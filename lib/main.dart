@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:soniox_sandbox/repositories/soniox_websocket.dart';
 
 import 'local_storage.dart';
 import 'locator.dart';
@@ -34,6 +35,10 @@ class _MyHomePageState extends State<MyHomePage> {
   final TextEditingController _controller = TextEditingController();
   String? _savedKey;
 
+  SonioxWebsocket? _webSocket;
+
+  bool get isConnected => _webSocket?.isConnected ?? false;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +63,7 @@ class _MyHomePageState extends State<MyHomePage> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -73,8 +79,24 @@ class _MyHomePageState extends State<MyHomePage> {
                 _deleteSonioxKeyButton(),
               ],
             ),
-            const SizedBox(height: 8),
             if (_savedKey != null) Text('Saved key: $_savedKey'),
+            Divider(),
+            if (isConnected)
+              Text('Server connected!', style: TextStyle(color: Colors.green))
+            else
+              ElevatedButton(
+                onPressed: _savedKey == null
+                    ? null
+                    : () {
+                        _webSocket?.dispose();
+                        var websocket = _webSocket = SonioxWebsocket(
+                          sonioxKey: _savedKey!,
+                        );
+                        websocket.addListener(_updateUI);
+                        websocket.connect();
+                      },
+                child: Text('Connect to server'),
+              ),
           ],
         ),
       ),
@@ -105,5 +127,9 @@ class _MyHomePageState extends State<MyHomePage> {
       },
       child: Icon(Icons.save),
     );
+  }
+
+  void _updateUI() {
+    setState(() {});
   }
 }
