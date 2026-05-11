@@ -20,6 +20,7 @@ class RecorderRepository {
     var devices = await _record.listInputDevices();
     debugPrint('Devices: ${devices.map((x) => x.label)}');
     var device = devices.last;
+    debugPrint('Selected device: ${device.label}');
     final stream = await _record.startStream(
       RecordConfig(
         encoder: AudioEncoder.pcm16bits,

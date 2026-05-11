@@ -122,7 +122,7 @@ class SonioxWebsocket extends ChangeNotifier {
   }
 
   void addAudio(Uint8List data) {
-    _channel?.sink.add(data);
+    _channel!.sink.add(data);
   }
 
   void _send(Map<String, dynamic> data) {
