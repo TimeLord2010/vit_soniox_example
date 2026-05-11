@@ -53,7 +53,7 @@ class SonioxWebsocket extends ChangeNotifier {
   ///
   /// Learn more on:
   /// https://soniox.com/docs/stt/rt/real-time-transcription#audio-formats
-  String audioFormat = 'auto';
+  String audioFormat = 'pcm_s16le';
 
   void connect() async {
     if (isConnected || isConnecting) return;
@@ -73,10 +73,11 @@ class SonioxWebsocket extends ChangeNotifier {
         'api_key': sonioxKey,
         'model': model,
         'audio_format': audioFormat,
+        'sample_rate': 16000,
+        'num_channels': 1,
       });
 
       channel.stream.listen((message) {
-        debugPrint('---- received: $message');
         _rawMessageController.add(message);
 
         // Decode JSON string into a map

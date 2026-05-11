@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:record/record.dart';
 
 class RecorderRepository {
-  final record = AudioRecorder();
+  final _record = AudioRecorder();
 
   StreamController<Uint8List> recordStreamController =
       StreamController.broadcast();
@@ -12,17 +13,25 @@ class RecorderRepository {
   Stream<Uint8List> get recordStream => recordStreamController.stream;
 
   Future<void> start() async {
-    var isAllowedToRecord = await record.hasPermission();
+    var isAllowedToRecord = await _record.hasPermission();
     if (!isAllowedToRecord) {
       return;
     }
-    final stream = await record.startStream(
-      const RecordConfig(encoder: AudioEncoder.pcm16bits),
+    var devices = await _record.listInputDevices();
+    debugPrint('Devices: ${devices.map((x) => x.label)}');
+    var device = devices.last;
+    final stream = await _record.startStream(
+      RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        numChannels: 1,
+        sampleRate: 16000,
+        device: device,
+      ),
     );
     stream.pipe(recordStreamController);
   }
 
   Future<void> stop() async {
-    await record.stop();
+    await _record.stop();
   }
 }

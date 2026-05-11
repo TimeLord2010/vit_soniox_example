@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:soniox_sandbox/components/transcription_viewer.dart';
 import 'package:soniox_sandbox/local_storage.dart';
+import 'package:soniox_sandbox/repositories/recorder_repository.dart';
 
 import 'components/events_list.dart';
 import 'components/soniox_key_selector.dart';
@@ -39,6 +40,7 @@ class MyHomePage extends ConsumerStatefulWidget {
 
 class _MyHomePageState extends ConsumerState<MyHomePage> {
   SonioxWebsocket? _webSocket;
+  final RecorderRepository _recorder = RecorderRepository();
 
   bool get isConnected => _webSocket?.isConnected ?? false;
 
@@ -153,6 +155,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
       ),
       onPressed: isConnected
           ? () async {
+              _recorder.stop();
               _webSocket?.disconnect();
               _webSocket?.dispose();
               _webSocket = null;
@@ -162,10 +165,18 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
                 ? null
                 : () async {
                     _webSocket?.dispose();
-                    _webSocket = SonioxWebsocket(sonioxKey: savedKey);
+                    var soniox = _webSocket = SonioxWebsocket(
+                      sonioxKey: savedKey,
+                    );
                     _webSocket!.addListener(() => setState(() {}));
                     _webSocket!.connect();
                     setState(() {});
+                    _recorder.recordStream.listen((data) {
+                      soniox.addAudio(data);
+                    });
+                    Future.delayed(Duration(seconds: 1), () {
+                      _recorder.start();
+                    });
                   }),
     );
   }
