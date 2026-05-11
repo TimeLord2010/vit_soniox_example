@@ -93,6 +93,9 @@ class SonioxWebsocket extends ChangeNotifier {
         } else if (decoded case {
           'tokens': List tokens,
         } when tokens.isNotEmpty) {
+          String finalChunk = '';
+          String nonFinalChunk = '';
+
           for (var token in tokens) {
             if (token case {
               'text': String text,
@@ -100,10 +103,22 @@ class SonioxWebsocket extends ChangeNotifier {
               'confidence': num confidence,
             }) {
               debugPrint('Text [$confidence] ($isFinal): $text');
+              if (isFinal) {
+                finalChunk += text;
+              } else {
+                nonFinalChunk += text;
+              }
             }
           }
+
+          if (finalChunk.isNotEmpty) {
+            _finalTranscriptionController.add(finalChunk);
+          }
+          if (nonFinalChunk.isNotEmpty) {
+            _nonFinaltranscriptionController.add(nonFinalChunk);
+          }
         } else {
-          debugPrint('---- Unhandled event');
+          debugPrint('---- Unhandled event: $message');
         }
       });
     } on TimeoutException {
