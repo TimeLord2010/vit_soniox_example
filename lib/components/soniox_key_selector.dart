@@ -62,7 +62,7 @@ class _SonioxKeySelectorState extends ConsumerState<SonioxKeySelector> {
           Expanded(
             child: TextField(
               controller: _controller,
-              decoration: const InputDecoration(labelText: 'Soniox Key'),
+              decoration: const InputDecoration(labelText: 'Chave'),
             ),
           ),
           _saveSonioxKeyButton(),
