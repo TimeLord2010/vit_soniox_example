@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:record/record.dart';
 import 'package:soniox_sandbox/components/realtime/transcription_viewer.dart';
+import 'package:soniox_sandbox/components/vit_switch.dart';
 
 import '../../data/soniox_session_config.dart';
 import '../../local_storage.dart';
@@ -62,14 +63,48 @@ class _State extends ConsumerState<TranscriptionTester> {
     );
   }
 
-  Row _content() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 5,
+  Widget _content() {
+    return Column(
       children: [
-        Expanded(flex: 2, child: _transcriptionPanel()),
-        VerticalDivider(),
-        Expanded(child: _eventsPanel()),
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: const Color.fromARGB(150, 137, 124, 124),
+              width: 2,
+            ),
+            borderRadius: BorderRadius.circular(10),
+            color: const Color.fromARGB(100, 231, 231, 231),
+          ),
+          padding: .all(10),
+          child: Row(
+            spacing: 40,
+            children: [
+              VitSwitch(
+                label: 'Detecção de fim de fala',
+                value: false,
+                onChanged: (value) {},
+              ),
+
+              VitSwitch(
+                label: 'Diarização',
+                value: false,
+                onChanged: (value) {},
+              ),
+            ],
+          ),
+        ),
+        Gap(10),
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 5,
+            children: [
+              Expanded(flex: 2, child: _transcriptionPanel()),
+              VerticalDivider(),
+              Expanded(child: _eventsPanel()),
+            ],
+          ),
+        ),
       ],
     );
   }
