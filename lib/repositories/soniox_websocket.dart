@@ -2,13 +2,16 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:soniox_sandbox/data/error_model.dart';
+import 'package:soniox_sandbox/data/soniox_session_config.dart';
+import 'package:soniox_sandbox/data/soniox_transcription.dart';
 import 'package:web_socket_channel/status.dart' as status;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class SonioxWebsocket extends ChangeNotifier {
-  final String sonioxKey;
+  final SonioxSessionConfig config;
 
-  SonioxWebsocket({required this.sonioxKey});
+  SonioxWebsocket(this.config);
 
   // MARK: State
 
@@ -29,6 +32,10 @@ class SonioxWebsocket extends ChangeNotifier {
   final _finalTranscriptionController = StreamController<String>.broadcast();
   final _nonFinaltranscriptionController = StreamController<String>.broadcast();
   final _rawMessageController = StreamController<String>.broadcast();
+  final _errorController = StreamController<SonioxError>.broadcast();
+
+  /// Stream broadcasting SonioxError objects emitted by the server.
+  Stream<SonioxError> get errors => _errorController.stream;
 
   /// Stream broadcasting raw JSON messages received from the WebSocket.
   Stream<String> get rawMessages => _rawMessageController.stream;
@@ -39,21 +46,6 @@ class SonioxWebsocket extends ChangeNotifier {
   }
 
   WebSocketChannel? _channel;
-
-  // MARK: Configuration
-
-  /// List of languages used to help transcription, in ISO language code format.
-  ///
-  /// Examples: en, es, ...
-  List<String> languagesHints = [];
-
-  String model = 'stt-rt-v4';
-
-  /// Supported formats: auto, aac, aiff, amr, asf, flac, mp3, ogg, wav, webm.
-  ///
-  /// Learn more on:
-  /// https://soniox.com/docs/stt/rt/real-time-transcription#audio-formats
-  String audioFormat = 'pcm_s16le';
 
   void connect() async {
     if (isConnected || isConnecting) return;
@@ -69,13 +61,7 @@ class SonioxWebsocket extends ChangeNotifier {
       isConnected = true;
       isConnecting = false;
 
-      _send({
-        'api_key': sonioxKey,
-        'model': model,
-        'audio_format': audioFormat,
-        'sample_rate': 16000,
-        'num_channels': 1,
-      });
+      _send(config.toMap);
 
       channel.stream.listen((message) {
         _rawMessageController.add(message);
@@ -87,35 +73,26 @@ class SonioxWebsocket extends ChangeNotifier {
           'error_code': String errorCode,
           'error_message': String errorMessage,
         }) {
-          debugPrint('Error $errorCode: $errorMessage');
-        } else if (decoded case {'finished': bool finished} when finished) {
-          debugPrint('Finished!');
+          final error = SonioxError(
+            code: int.tryParse(errorCode) ?? 0,
+            message: errorMessage,
+          );
+          _errorController.add(error);
         } else if (decoded case {
           'tokens': List tokens,
         } when tokens.isNotEmpty) {
-          String finalChunk = '';
-          String nonFinalChunk = '';
+          var parsedTokens = tokens.map((x) => TranscriptionToken.fromMap(x));
+          var transcription = SonioxTranscription(
+            tokens: parsedTokens.toList(),
+          );
+          String finalText = transcription.finalText;
+          String nonFinalText = transcription.nonFinalText;
 
-          for (var token in tokens) {
-            if (token case {
-              'text': String text,
-              'is_final': bool isFinal,
-              'confidence': num confidence,
-            }) {
-              debugPrint('Text [$confidence] ($isFinal): $text');
-              if (isFinal) {
-                finalChunk += text;
-              } else {
-                nonFinalChunk += text;
-              }
-            }
+          if (finalText.isNotEmpty) {
+            _finalTranscriptionController.add(finalText);
           }
-
-          if (finalChunk.isNotEmpty) {
-            _finalTranscriptionController.add(finalChunk);
-          }
-          if (nonFinalChunk.isNotEmpty) {
-            _nonFinaltranscriptionController.add(nonFinalChunk);
+          if (nonFinalText.isNotEmpty) {
+            _nonFinaltranscriptionController.add(nonFinalText);
           }
         } else {
           debugPrint('---- Unhandled event: $message');
@@ -133,6 +110,7 @@ class SonioxWebsocket extends ChangeNotifier {
     _finalTranscriptionController.close();
     _nonFinaltranscriptionController.close();
     _rawMessageController.close();
+    _errorController.close();
     _channel = null;
   }
 

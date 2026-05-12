@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:soniox_sandbox/components/transcription_viewer.dart';
+import 'package:soniox_sandbox/data/soniox_session_config.dart';
 import 'package:soniox_sandbox/local_storage.dart';
 import 'package:soniox_sandbox/repositories/recorder_repository.dart';
 
@@ -166,7 +167,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
                 : () async {
                     _webSocket?.dispose();
                     var soniox = _webSocket = SonioxWebsocket(
-                      sonioxKey: savedKey,
+                      SonioxSessionConfig(
+                        apiKey: savedKey,
+                        audio: AudioConfig.pcms16le(),
+                      ),
                     );
                     _webSocket!.addListener(() => setState(() {}));
                     _webSocket!.connect();
