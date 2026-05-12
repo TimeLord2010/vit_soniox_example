@@ -29,8 +29,8 @@ class SonioxWebsocket extends ChangeNotifier {
     notifyListeners();
   }
 
-  final _finalTranscriptionController = StreamController<String>.broadcast();
-  final _nonFinaltranscriptionController = StreamController<String>.broadcast();
+  final _transcriptionController =
+      StreamController<SonioxTranscription>.broadcast();
   final _rawMessageController = StreamController<String>.broadcast();
   final _errorController = StreamController<SonioxError>.broadcast();
 
@@ -40,10 +40,18 @@ class SonioxWebsocket extends ChangeNotifier {
   /// Stream broadcasting raw JSON messages received from the WebSocket.
   Stream<String> get rawMessages => _rawMessageController.stream;
 
-  Stream<String> get finalTranscription => _finalTranscriptionController.stream;
-  Stream<String> get nonFinaltranscription {
-    return _nonFinaltranscriptionController.stream;
-  }
+  Stream<SonioxTranscription> get transcription =>
+      _transcriptionController.stream;
+
+  /// Stream of final transcription text extracted from SonioxTranscription.
+  Stream<String> get finalTranscription => transcription
+      .where((t) => t.finalText.isNotEmpty)
+      .map((t) => t.finalText);
+
+  /// Stream of non‑final transcription text extracted from SonioxTranscription.
+  Stream<String> get nonFinaltranscription => transcription
+      .where((t) => t.nonFinalText.isNotEmpty)
+      .map((t) => t.nonFinalText);
 
   WebSocketChannel? _channel;
 
@@ -85,15 +93,7 @@ class SonioxWebsocket extends ChangeNotifier {
           var transcription = SonioxTranscription(
             tokens: parsedTokens.toList(),
           );
-          String finalText = transcription.finalText;
-          String nonFinalText = transcription.nonFinalText;
-
-          if (finalText.isNotEmpty) {
-            _finalTranscriptionController.add(finalText);
-          }
-          if (nonFinalText.isNotEmpty) {
-            _nonFinaltranscriptionController.add(nonFinalText);
-          }
+          _transcriptionController.add(transcription);
         } else {
           debugPrint('---- Unhandled event: $message');
         }
@@ -107,8 +107,7 @@ class SonioxWebsocket extends ChangeNotifier {
     isConnected = false;
     isConnecting = false;
     _channel?.sink.close(status.goingAway);
-    _finalTranscriptionController.close();
-    _nonFinaltranscriptionController.close();
+    _transcriptionController.close();
     _rawMessageController.close();
     _errorController.close();
     _channel = null;

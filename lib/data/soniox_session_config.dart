@@ -15,6 +15,14 @@ class SonioxSessionConfig {
   /// producing output only in the specified languages in [languageHints].
   final bool languageStrict;
 
+  /// Endpoint detection lets you know when a speaker has finished speaking.
+  final bool endpointDetection;
+
+  /// Maximum delay between the end of speech and returned endpoint.
+  ///
+  /// Allowed values for maximum delay are between 500ms and 3000ms.
+  final int maxEndpointDelayMs;
+
   /// Escape hatch for Soniox session parameters not yet covered by this class.
   ///
   /// Any key-value pairs provided here are merged into the session payload
@@ -34,10 +42,12 @@ class SonioxSessionConfig {
   SonioxSessionConfig({
     required this.apiKey,
     required this.audio,
+    this.model = 'stt-rt-v4',
     this.speakerDiarization = false,
     this.languageStrict = true,
     this.languageHints = const [],
-    this.model = 'stt-rt-v4',
+    this.endpointDetection = false,
+    this.maxEndpointDelayMs = 2000,
     this.extraParams = const {},
   });
 
@@ -48,6 +58,8 @@ class SonioxSessionConfig {
       'enable_speaker_diarization': speakerDiarization,
       'language_hints': languageHints,
       'language_hints_strict': languageHints.isEmpty ? false : languageStrict,
+      'enable_endpoint_detection': endpointDetection,
+      'max_endpoint_delay_ms': maxEndpointDelayMs,
       ...audio.toMap,
       ...extraParams,
     };

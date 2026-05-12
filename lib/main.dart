@@ -170,6 +170,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
                       SonioxSessionConfig(
                         apiKey: savedKey,
                         audio: AudioConfig.pcms16le(),
+                        endpointDetection: true,
                       ),
                     );
                     _webSocket!.addListener(() => setState(() {}));

@@ -18,11 +18,11 @@ class SonioxTranscription {
   }
 
   String get finalText {
-    return finalTokens.map((x) => x.text).reduce((p, x) => p + x);
+    return finalTokens.map((x) => x.text).join('');
   }
 
   String get nonFinalText {
-    return nonFinalTokens.map((x) => x.text).reduce((p, x) => p + x);
+    return nonFinalTokens.map((x) => x.text).join('');
   }
 }
 
@@ -31,12 +31,16 @@ class TranscriptionToken {
   final bool isFinal;
   final double confidence;
   final String? speaker;
+  final int? startMs;
+  final int? endMs;
 
   TranscriptionToken({
     required this.text,
     required this.isFinal,
     required this.confidence,
     this.speaker,
+    this.startMs,
+    this.endMs,
   });
 
   factory TranscriptionToken.fromMap(Map<String, dynamic> map) {
@@ -45,6 +49,10 @@ class TranscriptionToken {
       isFinal: map['is_final'],
       confidence: (map['confidence'] as num).toDouble(),
       speaker: map['speaker'],
+      startMs: (map['start_ms'] as num).toInt(),
+      endMs: (map['end_ms'] as num).toInt(),
     );
   }
+
+  bool get isEndpoint => text == '<end>';
 }
