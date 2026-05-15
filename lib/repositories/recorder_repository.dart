@@ -9,6 +9,8 @@ class RecorderRepository {
 
   StreamController<Uint8List> recordStreamController =
       StreamController.broadcast();
+  // Subscription to forward native audio chunks to the broadcast controller.
+  StreamSubscription<Uint8List>? _nativeSubscription;
 
   Stream<Uint8List> get recordStream => recordStreamController.stream;
 
@@ -33,8 +35,33 @@ class RecorderRepository {
         device: selectedDevice,
       ),
     );
-    stream.pipe(recordStreamController);
+    // Forward the native audio stream to the broadcast controller using a listener.
+    // Cancel any previous subscription to avoid duplicate listeners.
+    _nativeSubscription?.cancel();
+    _nativeSubscription = stream.listen((data) {
+      recordStreamController.add(data);
+    });
   }
 
-  Future<void> stop() async => await _record.stop();
+  Future<void> stop() async {
+    // Cancel the native audio subscription before stopping the recorder.
+    _nativeSubscription?.cancel();
+    _nativeSubscription = null;
+    await _record.stop();
+  }
+
+  /// Reset the internal stream controller for a fresh recording session.
+  /// This should be called when a new transcription session is started
+  /// after the previous one has been stopped.
+  Future<void> reset() async {
+    // Cancel any active native audio subscription.
+    _nativeSubscription?.cancel();
+    _nativeSubscription = null;
+
+    // Close the existing controller if it hasn't been closed yet.
+    recordStreamController.close();
+
+    // Create a new broadcast controller.
+    recordStreamController = StreamController.broadcast();
+  }
 }

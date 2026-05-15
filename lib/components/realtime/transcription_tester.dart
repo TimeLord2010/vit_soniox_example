@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
@@ -183,6 +185,7 @@ class _State extends ConsumerState<TranscriptionTester> {
       onPressed: isConnected
           ? () async {
               _recorder.stop();
+              _recorder.reset();
               _webSocket?.disconnect();
               _webSocket?.dispose();
               _webSocket = null;
@@ -206,6 +209,7 @@ class _State extends ConsumerState<TranscriptionTester> {
                     _webSocket!.addListener(() => setState(() {}));
                     _webSocket!.connect();
                     setState(() {});
+                    _recorder.reset();
                     _recorder.recordStream.listen((data) {
                       soniox.addAudio(data);
                     });

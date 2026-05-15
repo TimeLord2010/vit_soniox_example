@@ -113,7 +113,11 @@ class SonioxWebsocket extends ChangeNotifier {
   }
 
   void addAudio(Uint8List data) {
-    _channel!.sink.add(data);
+    if (_channel != null) {
+      _channel!.sink.add(data);
+    } else {
+      debugPrint('WebSocket channel not ready – dropping audio chunk');
+    }
   }
 
   void _send(Map<String, dynamic> data) {
