@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:record/record.dart';
+import 'package:soniox_sandbox/components/configuration/diarization_switch.dart';
+import 'package:soniox_sandbox/components/configuration/endpoint_detection_switch.dart';
+import 'package:soniox_sandbox/components/configuration/languages_list.dart';
 import 'package:soniox_sandbox/components/realtime/transcription_viewer.dart';
-import 'package:soniox_sandbox/components/vit_switch.dart';
+import 'package:soniox_sandbox/providers/configuration_providers.dart';
 
 import '../../data/soniox_session_config.dart';
 import '../../local_storage.dart';
@@ -30,7 +33,11 @@ class _State extends ConsumerState<TranscriptionTester> {
   @override
   void initState() {
     _loadKey();
-    _recorder.listInputDevices();
+    _recorder.listInputDevices().then((_) {
+      WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+        setState(() {});
+      });
+    });
     super.initState();
   }
 
@@ -79,17 +86,9 @@ class _State extends ConsumerState<TranscriptionTester> {
           child: Row(
             spacing: 40,
             children: [
-              VitSwitch(
-                label: 'Detecção de fim de fala',
-                value: false,
-                onChanged: (value) {},
-              ),
-
-              VitSwitch(
-                label: 'Diarização',
-                value: false,
-                onChanged: (value) {},
-              ),
+              EndpointDetectionSwitch(),
+              DiarizationSwitch(),
+              LanguagesList(),
             ],
           ),
         ),
@@ -196,11 +195,15 @@ class _State extends ConsumerState<TranscriptionTester> {
                 ? null
                 : () async {
                     _webSocket?.dispose();
+                    List<String> languages = ref.read(languagesProvider);
                     var soniox = _webSocket = SonioxWebsocket(
                       SonioxSessionConfig(
                         apiKey: savedKey,
                         audio: AudioConfig.pcms16le(),
-                        endpointDetection: true,
+                        endpointDetection: ref.read(endpointDetectionProvider),
+                        speakerDiarization: ref.read(diarizationProvider),
+                        languageHints: languages,
+                        languageStrict: languages.isNotEmpty,
                       ),
                     );
                     _webSocket!.addListener(() => setState(() {}));

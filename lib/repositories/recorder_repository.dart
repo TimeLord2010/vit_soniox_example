@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:record/record.dart';
 
 class RecorderRepository {
@@ -16,6 +17,7 @@ class RecorderRepository {
 
   Future<void> listInputDevices() async {
     devices = await _record.listInputDevices();
+    debugPrint('Found devices: ${devices.map((x) => x.label).join(',')}');
   }
 
   Future<void> start() async {

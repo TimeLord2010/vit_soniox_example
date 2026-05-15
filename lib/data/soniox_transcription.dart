@@ -24,6 +24,12 @@ class SonioxTranscription {
   String get nonFinalText {
     return nonFinalTokens.map((x) => x.text).join('');
   }
+
+  bool get isEmpty => finalText.isEmpty && nonFinalText.isEmpty;
+
+  bool get isNotEmpty => !isEmpty;
+
+  bool get hasEndpoint => tokens.any((token) => token.isEndpoint);
 }
 
 class TranscriptionToken {

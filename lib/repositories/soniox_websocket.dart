@@ -86,14 +86,14 @@ class SonioxWebsocket extends ChangeNotifier {
             message: errorMessage,
           );
           _errorController.add(error);
-        } else if (decoded case {
-          'tokens': List tokens,
-        } when tokens.isNotEmpty) {
+        } else if (decoded case {'tokens': List tokens}) {
           var parsedTokens = tokens.map((x) => TranscriptionToken.fromMap(x));
           var transcription = SonioxTranscription(
             tokens: parsedTokens.toList(),
           );
-          _transcriptionController.add(transcription);
+          if (transcription.isNotEmpty) {
+            _transcriptionController.add(transcription);
+          }
         } else {
           debugPrint('---- Unhandled event: $message');
         }
