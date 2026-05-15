@@ -121,10 +121,7 @@ class _State extends ConsumerState<TranscriptionTester> {
         SizedBox(height: 10),
         Expanded(
           child: TranscriptionViewer(
-            finalTranscriptionStream:
-                _webSocket?.finalTranscription ?? Stream.empty(),
-            nonFinalTranscriptionStream:
-                _webSocket?.nonFinaltranscription ?? Stream.empty(),
+            transcriptionStream: _webSocket?.transcription ?? Stream.empty(),
           ),
         ),
       ],

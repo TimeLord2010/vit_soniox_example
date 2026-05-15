@@ -1,26 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:soniox_sandbox/data/soniox_transcription.dart';
 
 class TranscriptionViewer extends StatefulWidget {
-  const TranscriptionViewer({
-    super.key,
-    required this.finalTranscriptionStream,
-    required this.nonFinalTranscriptionStream,
-  });
+  const TranscriptionViewer({super.key, required this.transcriptionStream});
 
-  final Stream<String> finalTranscriptionStream;
-  final Stream<String> nonFinalTranscriptionStream;
+  final Stream<SonioxTranscription> transcriptionStream;
 
   @override
   State<TranscriptionViewer> createState() => _TranscriptionViewerState();
 }
 
 class _TranscriptionViewerState extends State<TranscriptionViewer> {
-  String _finalText = '';
-  String _nonFinalText = '';
-  late StreamSubscription<String> _finalSub;
-  late StreamSubscription<String> _nonFinalSub;
+  final List<TranscriptionToken> _finalTokens = [];
+  List<TranscriptionToken> _nonFinalTokens = [];
+  late StreamSubscription<SonioxTranscription> _sub;
 
   @override
   void initState() {
@@ -31,33 +26,29 @@ class _TranscriptionViewerState extends State<TranscriptionViewer> {
   @override
   void didUpdateWidget(TranscriptionViewer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.finalTranscriptionStream != widget.finalTranscriptionStream ||
-        oldWidget.nonFinalTranscriptionStream !=
-            widget.nonFinalTranscriptionStream) {
+    if (oldWidget.transcriptionStream != widget.transcriptionStream) {
       _unsubscribe();
       setState(() {
-        _finalText = '';
-        _nonFinalText = '';
+        _finalTokens.clear();
+        _nonFinalTokens.clear();
       });
       _subscribe();
     }
   }
 
   void _subscribe() {
-    _finalSub = widget.finalTranscriptionStream.listen((text) {
+    _sub = widget.transcriptionStream.listen((transcription) {
       setState(() {
-        _finalText += text;
-        _nonFinalText = '';
+        // Append only final tokens
+        _finalTokens.addAll(transcription.finalTokens);
+        // Replace non‑final tokens with the latest ones
+        _nonFinalTokens = transcription.nonFinalTokens.toList();
       });
-    });
-    _nonFinalSub = widget.nonFinalTranscriptionStream.listen((text) {
-      setState(() => _nonFinalText = text);
     });
   }
 
   void _unsubscribe() {
-    _finalSub.cancel();
-    _nonFinalSub.cancel();
+    _sub.cancel();
   }
 
   @override
@@ -68,19 +59,43 @@ class _TranscriptionViewerState extends State<TranscriptionViewer> {
 
   @override
   Widget build(BuildContext context) {
-    return RichText(
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: _finalText,
-            style: const TextStyle(color: Color(0xFF000000)),
+    return RichText(text: TextSpan(children: _buildSpans()));
+  }
+
+  List<InlineSpan> _buildSpans() {
+    final List<InlineSpan> spans = [];
+    // Final tokens with line breaks
+    for (final token in _finalTokens) {
+      if (token.isEndpoint) {
+        // Insert a visual line break for endpoint tokens without displaying the token text
+        spans.add(
+          WidgetSpan(
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 4.0),
+              height: 1,
+              color: const Color(0xFFCCCCCC),
+            ),
           ),
-          TextSpan(
-            text: _nonFinalText,
-            style: const TextStyle(color: Color(0x44000000)),
-          ),
-        ],
-      ),
-    );
+        );
+        continue;
+      }
+      spans.add(
+        TextSpan(
+          text: token.text,
+          style: const TextStyle(color: Color(0xFF000000)),
+        ),
+      );
+    }
+    // Non‑final tokens (grey, semi‑transparent)
+    if (_nonFinalTokens.isNotEmpty) {
+      final nonFinalText = _nonFinalTokens.map((t) => t.text).join('');
+      spans.add(
+        TextSpan(
+          text: nonFinalText,
+          style: const TextStyle(color: Color(0x44000000)),
+        ),
+      );
+    }
+    return spans;
   }
 }

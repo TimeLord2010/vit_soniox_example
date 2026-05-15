@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:soniox_sandbox/data/error_model.dart';
 import 'package:soniox_sandbox/data/soniox_session_config.dart';
 import 'package:soniox_sandbox/data/soniox_transcription.dart';
-import 'package:web_socket_channel/status.dart' as status;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class SonioxWebsocket extends ChangeNotifier {
@@ -106,7 +105,7 @@ class SonioxWebsocket extends ChangeNotifier {
   void disconnect() {
     isConnected = false;
     isConnecting = false;
-    _channel?.sink.close(status.goingAway);
+    _channel?.sink.close();
     _transcriptionController.close();
     _rawMessageController.close();
     _errorController.close();
