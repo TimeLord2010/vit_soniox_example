@@ -59,7 +59,7 @@ class SonioxSessionConfig {
       'language_hints': languageHints,
       'language_hints_strict': languageHints.isEmpty ? false : languageStrict,
       'enable_endpoint_detection': endpointDetection,
-      'max_endpoint_delay_ms': maxEndpointDelayMs,
+      if (endpointDetection) 'max_endpoint_delay_ms': maxEndpointDelayMs,
       ...audio.toMap,
       ...extraParams,
     };
