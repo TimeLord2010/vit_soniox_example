@@ -28,7 +28,7 @@ class _LanguagesListState extends ConsumerState<LanguagesList> {
           controller: _controller,
           decoration: const InputDecoration(
             labelText: 'Línguas',
-            hintText: 'digite uma língua e pressione Enter',
+            hintText: 'Digite uma língua (pt, en, etc...) e pressione Enter',
           ),
           onSubmitted: (value) {
             final trimmed = value.trim();
