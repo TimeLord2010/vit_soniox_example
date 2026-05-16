@@ -13,9 +13,26 @@ class TranscriptionViewer extends StatefulWidget {
 }
 
 class _TranscriptionViewerState extends State<TranscriptionViewer> {
+  static const List<Color> _speakerColors = [
+    Color(0xFF1565C0),
+    Color(0xFFC62828),
+    Color(0xFF2E7D32),
+    Color(0xFFE65100),
+    Color(0xFF6A1B9A),
+    Color(0xFF4E342E),
+  ];
+
   final List<TranscriptionToken> _finalTokens = [];
   List<TranscriptionToken> _nonFinalTokens = [];
+  final Map<String, Color> _speakerColorMap = {};
   late StreamSubscription<SonioxTranscription> _sub;
+
+  Color _colorForSpeaker(String speaker) {
+    return _speakerColorMap.putIfAbsent(
+      speaker,
+      () => _speakerColors[_speakerColorMap.length % _speakerColors.length],
+    );
+  }
 
   @override
   void initState() {
@@ -31,6 +48,7 @@ class _TranscriptionViewerState extends State<TranscriptionViewer> {
       setState(() {
         _finalTokens.clear();
         _nonFinalTokens.clear();
+        _speakerColorMap.clear();
       });
       _subscribe();
     }
@@ -39,9 +57,7 @@ class _TranscriptionViewerState extends State<TranscriptionViewer> {
   void _subscribe() {
     _sub = widget.transcriptionStream.listen((transcription) {
       setState(() {
-        // Append only final tokens
         _finalTokens.addAll(transcription.finalTokens);
-        // Replace non‑final tokens with the latest ones
         _nonFinalTokens = transcription.nonFinalTokens.toList();
       });
     });
@@ -66,10 +82,9 @@ class _TranscriptionViewerState extends State<TranscriptionViewer> {
 
   List<InlineSpan> _buildSpans() {
     final List<InlineSpan> spans = [];
-    // Final tokens with line breaks
+
     for (final token in _finalTokens) {
       if (token.isEndpoint) {
-        // Insert a visual line break for endpoint tokens without displaying the token text
         spans.add(
           WidgetSpan(
             child: Container(
@@ -81,23 +96,25 @@ class _TranscriptionViewerState extends State<TranscriptionViewer> {
         );
         continue;
       }
+      final color = token.speaker != null
+          ? _colorForSpeaker(token.speaker!)
+          : const Color(0xFF000000);
+      spans.add(TextSpan(text: token.text, style: TextStyle(color: color)));
+    }
+
+    for (final token in _nonFinalTokens) {
+      if (token.isEndpoint) continue;
+      final baseColor = token.speaker != null
+          ? _colorForSpeaker(token.speaker!)
+          : const Color(0xFF000000);
       spans.add(
         TextSpan(
           text: token.text,
-          style: const TextStyle(color: Color(0xFF000000)),
+          style: TextStyle(color: baseColor.withAlpha(0x44)),
         ),
       );
     }
-    // Non‑final tokens (grey, semi‑transparent)
-    if (_nonFinalTokens.isNotEmpty) {
-      final nonFinalText = _nonFinalTokens.map((t) => t.text).join('');
-      spans.add(
-        TextSpan(
-          text: nonFinalText,
-          style: const TextStyle(color: Color(0x44000000)),
-        ),
-      );
-    }
+
     return spans;
   }
 }
