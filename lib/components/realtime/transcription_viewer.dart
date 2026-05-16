@@ -59,7 +59,9 @@ class _TranscriptionViewerState extends State<TranscriptionViewer> {
 
   @override
   Widget build(BuildContext context) {
-    return RichText(text: TextSpan(children: _buildSpans()));
+    return SingleChildScrollView(
+      child: RichText(text: TextSpan(children: _buildSpans())),
+    );
   }
 
   List<InlineSpan> _buildSpans() {

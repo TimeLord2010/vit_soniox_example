@@ -68,13 +68,7 @@ class _State extends ConsumerState<TranscriptionTester> {
           Gap(5),
           IconButton(
             icon: const Icon(Icons.settings),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => SettingsPage(recorder: _recorder),
-                ),
-              );
-            },
+            onPressed: _openSettings,
           ),
           Gap(10),
         ],
@@ -146,85 +140,101 @@ class _State extends ConsumerState<TranscriptionTester> {
   IconButton _apiKeyButton() {
     return IconButton(
       icon: const Icon(Icons.vpn_key),
-      onPressed: isConnected
-          ? null
-          : () {
-              showDialog(
-                context: context,
-                builder: (_) => AlertDialog(
-                  title: Text('Mudar chave do soniox'),
-                  contentPadding: EdgeInsets.zero,
-                  content: const SonioxKeySelector(),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Fechar'),
-                    ),
-                  ],
-                ),
-              );
-            },
+      onPressed: isConnected ? null : _changeSonioxKey,
     );
   }
 
   IconButton _connectButton() {
     final savedKey = ref.watch(sonioxKeyProvider);
-    debugPrint('Saved key: $savedKey');
     return IconButton(
       icon: Icon(
         isConnected ? Icons.wifi_off : Icons.wifi,
         color: isConnected ? Colors.red : null,
       ),
-      onPressed: isConnected
-          ? () async {
-              _recorder.stop();
-              _recorder.reset();
-              _webSocket?.disconnect();
-              _webSocket?.dispose();
-              _webSocket = null;
-              setState(() {});
-            }
-          : (savedKey == null || savedKey.isEmpty
-                ? null
-                : () async {
-                    _webSocket?.dispose();
-                    List<String> languages = ref.read(languagesProvider);
-                    var soniox = _webSocket = SonioxWebsocket(
-                      SonioxSessionConfig(
-                        apiKey: savedKey,
-                        audio: AudioConfig.pcms16le(),
-                        speakerDiarization: ref.read(diarizationProvider),
-                        endpointDetection: ref.read(endpointDetectionProvider),
-                        maxEndpointDelayMs: ref
-                            .read(maxIntervalProvider)
-                            .toInt(),
-                        languageHints: languages,
-                        languageStrict: languages.isNotEmpty
-                            ? ref.read(languageStrictProvider)
-                            : false,
-                        languageIdentification: ref.read(
-                          languageIdentificationProvider,
-                        ),
-                        context: SessionContext(
-                          text: ref.read(textProvider),
-                          terms: ref.read(termsProvider),
-                        ),
-                      ),
-                    );
-                    _webSocket!.addListener(() => setState(() {}));
-                    _webSocket!.connect();
-                    setState(() {});
-                    _recorder.reset();
-                    _recorder.recordStream.listen((data) {
-                      soniox.addAudio(data);
-                    });
-                    Future.delayed(Duration(seconds: 1), () {
-                      _recorder.selectedDevice = ref.watch(
-                        selectedDeviceProvider,
-                      );
-                      _recorder.start();
-                    });
-                  }),
+      onPressed: () => _onConnectButtonTap(savedKey),
     );
+  }
+
+  // MARK: Events
+
+  void _changeSonioxKey() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Mudar chave do soniox'),
+        contentPadding: EdgeInsets.zero,
+        content: const SonioxKeySelector(),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Fechar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => SettingsPage(recorder: _recorder)),
+    );
+  }
+
+  void _onConnectButtonTap(String? savedKey) {
+    if (isConnected) {
+      _disconnect();
+      return;
+    }
+
+    var isValidKey = savedKey != null && savedKey.isNotEmpty;
+    if (isValidKey) {
+      _connect(savedKey);
+    }
+  }
+
+  void _disconnect() {
+    _recorder.stop();
+    _recorder.reset();
+    _webSocket?.disconnect();
+    _webSocket?.dispose();
+    _webSocket = null;
+    setState(() {});
+  }
+
+  void _connect(String savedKey) {
+    _webSocket?.dispose();
+
+    List<String> languages = ref.read(languagesProvider);
+    bool languageStrict = languages.isNotEmpty
+        ? ref.read(languageStrictProvider)
+        : false;
+
+    var sonioxSessionConfig = SonioxSessionConfig(
+      apiKey: savedKey,
+      audio: AudioConfig.pcms16le(),
+      speakerDiarization: ref.read(diarizationProvider),
+      endpointDetection: ref.read(endpointDetectionProvider),
+      maxEndpointDelayMs: ref.read(maxIntervalProvider).toInt(),
+      languageHints: languages,
+      languageStrict: languageStrict,
+      languageIdentification: ref.read(languageIdentificationProvider),
+      context: SessionContext(
+        text: ref.read(textProvider),
+        terms: ref.read(termsProvider),
+      ),
+    );
+
+    var soniox = _webSocket = SonioxWebsocket(sonioxSessionConfig);
+    soniox.addListener(() => setState(() {}));
+    soniox.connect();
+    setState(() {});
+    _recorder.reset();
+    _recorder.recordStream.listen((data) {
+      soniox.addAudio(data);
+    });
+    Future.delayed(Duration(seconds: 1), () {
+      _recorder.selectedDevice = ref.watch(selectedDeviceProvider);
+      _recorder.start();
+    });
   }
 }
