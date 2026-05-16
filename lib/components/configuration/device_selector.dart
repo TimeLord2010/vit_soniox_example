@@ -13,15 +13,21 @@ class DeviceSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<InputDevice> devices = recorder.devices;
     final selectedDevice = ref.watch(selectedDeviceProvider);
-    return DropdownButton<InputDevice?>(
-      items: [
-        for (var device in devices)
-          DropdownMenuItem(value: device, child: Text(device.label)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Dispositivo'),
+        DropdownButton<InputDevice?>(
+          items: [
+            for (var device in devices)
+              DropdownMenuItem(value: device, child: Text(device.label)),
+          ],
+          onChanged: (value) {
+            ref.read(selectedDeviceProvider.notifier).state = value;
+          },
+          value: selectedDevice,
+        ),
       ],
-      onChanged: (value) {
-        ref.read(selectedDeviceProvider.notifier).state = value;
-      },
-      value: selectedDevice,
     );
   }
 }

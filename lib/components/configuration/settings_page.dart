@@ -18,6 +18,7 @@ class SettingsPage extends ConsumerWidget {
       body: Padding(
         padding: const EdgeInsets.all(10.0),
         child: Column(
+          crossAxisAlignment: .start,
           children: [
             DeviceSelector(recorder: recorder),
             Row(
