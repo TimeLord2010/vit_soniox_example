@@ -3,10 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:record/record.dart';
-import 'package:soniox_sandbox/components/configuration/diarization_switch.dart';
-import 'package:soniox_sandbox/components/configuration/endpoint_detection_switch.dart';
-import 'package:soniox_sandbox/components/configuration/languages_list.dart';
+import 'package:soniox_sandbox/components/configuration/settings_page.dart';
 import 'package:soniox_sandbox/components/realtime/transcription_viewer.dart';
 import 'package:soniox_sandbox/providers/configuration_providers.dart';
 
@@ -36,6 +33,11 @@ class _State extends ConsumerState<TranscriptionTester> {
   void initState() {
     _loadKey();
     _recorder.listInputDevices().then((_) {
+      // If no device is selected yet and we have devices, select the first one.
+      if (ref.read(selectedDeviceProvider) == null &&
+          _recorder.devices.isNotEmpty) {
+        ref.read(selectedDeviceProvider.notifier).state = _recorder.devices[0];
+      }
       WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
         setState(() {});
       });
@@ -60,11 +62,20 @@ class _State extends ConsumerState<TranscriptionTester> {
       appBar: AppBar(
         title: Text('Testador de transcrição'),
         actions: [
-          _deviceSelector(),
-          Gap(5),
           _apiKeyButton(),
           Gap(5),
           _connectButton(),
+          Gap(5),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => SettingsPage(recorder: _recorder),
+                ),
+              );
+            },
+          ),
           Gap(10),
         ],
       ),
@@ -75,25 +86,7 @@ class _State extends ConsumerState<TranscriptionTester> {
   Widget _content() {
     return Column(
       children: [
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: const Color.fromARGB(150, 137, 124, 124),
-              width: 2,
-            ),
-            borderRadius: BorderRadius.circular(10),
-            color: const Color.fromARGB(100, 231, 231, 231),
-          ),
-          padding: .all(10),
-          child: Row(
-            spacing: 40,
-            children: [
-              EndpointDetectionSwitch(),
-              DiarizationSwitch(),
-              LanguagesList(),
-            ],
-          ),
-        ),
+        SizedBox.shrink(),
         Gap(10),
         Expanded(
           child: Row(
@@ -220,22 +213,6 @@ class _State extends ConsumerState<TranscriptionTester> {
                       _recorder.start();
                     });
                   }),
-    );
-  }
-
-  Widget _deviceSelector() {
-    List<InputDevice> devices = _recorder.devices;
-    final selectedDevice = ref.watch(selectedDeviceProvider);
-    return DropdownButton<InputDevice?>(
-      items: [
-        for (var device in devices)
-          DropdownMenuItem(value: device, child: Text(device.label)),
-      ],
-      onChanged: (value) {
-        ref.read(selectedDeviceProvider.notifier).state = value;
-        setState(() {});
-      },
-      value: selectedDevice,
     );
   }
 }
