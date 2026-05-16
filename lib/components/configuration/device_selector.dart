@@ -17,15 +17,18 @@ class DeviceSelector extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Dispositivo'),
-        DropdownButton<InputDevice?>(
-          items: [
+        Wrap(
+          spacing: 8.0,
+          children: [
             for (var device in devices)
-              DropdownMenuItem(value: device, child: Text(device.label)),
+              ChoiceChip(
+                label: Text(device.label),
+                selected: selectedDevice == device,
+                onSelected: (_) {
+                  ref.read(selectedDeviceProvider.notifier).state = device;
+                },
+              ),
           ],
-          onChanged: (value) {
-            ref.read(selectedDeviceProvider.notifier).state = value;
-          },
-          value: selectedDevice,
         ),
       ],
     );

@@ -22,6 +22,7 @@ class SettingsPage extends ConsumerWidget {
           children: [
             DeviceSelector(recorder: recorder),
             Row(
+              spacing: 20,
               children: const [
                 EndpointDetectionSwitch(),
                 DiarizationSwitch(),
