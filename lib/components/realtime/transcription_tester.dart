@@ -202,7 +202,9 @@ class _State extends ConsumerState<TranscriptionTester> {
                         languageStrict: languages.isNotEmpty
                             ? ref.read(languageStrictProvider)
                             : false,
-                        languageIdentification: false,
+                        languageIdentification: ref.read(
+                          languageIdentificationProvider,
+                        ),
                         context: SessionContext(
                           text: ref.read(textProvider),
                           terms: ref.read(termsProvider),

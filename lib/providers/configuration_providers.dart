@@ -9,6 +9,7 @@ final maxIntervalProvider = StateProvider<double>((_) => 1000);
 // Language providers
 final languagesProvider = StateProvider<List<String>>((_) => []);
 final languageStrictProvider = StateProvider<bool>((_) => false);
+final languageIdentificationProvider = StateProvider((_) => false);
 
 // Context providers
 final textProvider = StateProvider<String>((_) => '');

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soniox_sandbox/components/configuration/language/language_identification_switch.dart';
 import 'package:soniox_sandbox/components/core/vit_card.dart';
 import 'package:soniox_sandbox/providers/configuration_providers.dart';
 
@@ -16,6 +17,7 @@ class LanguageControls extends ConsumerWidget {
     return VitCard(
       title: 'Língua',
       child: Row(
+        spacing: 20,
         children: [
           Expanded(child: LanguagesList()),
           AnimatedCrossFade(
@@ -25,6 +27,7 @@ class LanguageControls extends ConsumerWidget {
             firstChild: Row(children: [_divider(), LanguageStrictSwitch()]),
             secondChild: SizedBox.shrink(),
           ),
+          LanguageIdentificationSwitch(),
         ],
       ),
     );
@@ -35,7 +38,7 @@ class LanguageControls extends ConsumerWidget {
       height: 50,
       width: 2,
       color: const Color.fromARGB(255, 89, 89, 89),
-      margin: .symmetric(horizontal: 20),
+      margin: .only(right: 20),
     );
   }
 }
