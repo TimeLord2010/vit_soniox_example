@@ -196,7 +196,9 @@ class _State extends ConsumerState<TranscriptionTester> {
                         endpointDetection: ref.read(endpointDetectionProvider),
                         speakerDiarization: ref.read(diarizationProvider),
                         languageHints: languages,
-                        languageStrict: languages.isNotEmpty,
+                        languageStrict: languages.isNotEmpty
+                            ? ref.read(languageStrictProvider)
+                            : false,
                       ),
                     );
                     _webSocket!.addListener(() => setState(() {}));

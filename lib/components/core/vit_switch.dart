@@ -10,7 +10,7 @@ class VitSwitch extends StatelessWidget {
 
   final String label;
   final bool value;
-  final void Function(bool value) onChanged;
+  final void Function(bool value)? onChanged;
 
   @override
   Widget build(BuildContext context) {

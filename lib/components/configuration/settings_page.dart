@@ -5,6 +5,7 @@ import 'package:soniox_sandbox/repositories/recorder_repository.dart';
 
 import 'diarization_switch.dart';
 import 'endpoint_detection_switch.dart';
+import 'language_strict_switch.dart';
 import 'languages_list.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -19,16 +20,15 @@ class SettingsPage extends ConsumerWidget {
         padding: const EdgeInsets.all(10.0),
         child: Column(
           crossAxisAlignment: .start,
+          spacing: 20,
           children: [
             DeviceSelector(recorder: recorder),
             Row(
               spacing: 20,
-              children: const [
-                EndpointDetectionSwitch(),
-                DiarizationSwitch(),
-                LanguagesList(),
-              ],
+              children: const [EndpointDetectionSwitch(), DiarizationSwitch()],
             ),
+            LanguagesList(),
+            const LanguageStrictSwitch(),
           ],
         ),
       ),
