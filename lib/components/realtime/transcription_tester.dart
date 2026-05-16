@@ -193,12 +193,20 @@ class _State extends ConsumerState<TranscriptionTester> {
                       SonioxSessionConfig(
                         apiKey: savedKey,
                         audio: AudioConfig.pcms16le(),
-                        endpointDetection: ref.read(endpointDetectionProvider),
                         speakerDiarization: ref.read(diarizationProvider),
+                        endpointDetection: ref.read(endpointDetectionProvider),
+                        maxEndpointDelayMs: ref
+                            .read(maxIntervalProvider)
+                            .toInt(),
                         languageHints: languages,
                         languageStrict: languages.isNotEmpty
                             ? ref.read(languageStrictProvider)
                             : false,
+                        languageIdentification: false,
+                        context: SessionContext(
+                          text: ref.read(textProvider),
+                          terms: ref.read(termsProvider),
+                        ),
                       ),
                     );
                     _webSocket!.addListener(() => setState(() {}));

@@ -9,11 +9,13 @@ class SonioxSessionConfig {
   /// List of languages used to help transcription, in ISO language code format.
   ///
   /// Examples: en, es, ...
-  List<String> languageHints;
+  final List<String> languageHints;
 
   /// When [languageStrict] is set to true, the model will strongly prefer
   /// producing output only in the specified languages in [languageHints].
   final bool languageStrict;
+
+  final bool languageIdentification;
 
   /// Endpoint detection lets you know when a speaker has finished speaking.
   final bool endpointDetection;
@@ -22,6 +24,8 @@ class SonioxSessionConfig {
   ///
   /// Allowed values for maximum delay are between 500ms and 3000ms.
   final int maxEndpointDelayMs;
+
+  final SessionContext? context;
 
   /// Escape hatch for Soniox session parameters not yet covered by this class.
   ///
@@ -43,9 +47,11 @@ class SonioxSessionConfig {
     required this.apiKey,
     required this.audio,
     this.model = 'stt-rt-v4',
+    this.languageIdentification = false,
     this.speakerDiarization = false,
     this.languageStrict = true,
     this.languageHints = const [],
+    this.context,
     this.endpointDetection = false,
     this.maxEndpointDelayMs = 2000,
     this.extraParams = const {},
@@ -58,9 +64,11 @@ class SonioxSessionConfig {
       'enable_speaker_diarization': speakerDiarization,
       'language_hints': languageHints,
       'language_hints_strict': languageHints.isEmpty ? false : languageStrict,
+      'enable_language_identification': languageIdentification,
       'enable_endpoint_detection': endpointDetection,
       if (endpointDetection) 'max_endpoint_delay_ms': maxEndpointDelayMs,
       ...audio.toMap,
+      'context': ?context?.toMap,
       ...extraParams,
     };
   }
@@ -95,5 +103,16 @@ class AudioConfig {
       'sample_rate': sampleRate,
       'num_channels': numChannels,
     };
+  }
+}
+
+class SessionContext {
+  final String? text;
+  final List<String>? terms;
+
+  SessionContext({required this.text, required this.terms});
+
+  Map<String, dynamic> get toMap {
+    return {'text': ?text, 'terms': ?terms};
   }
 }
