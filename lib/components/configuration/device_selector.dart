@@ -5,31 +5,61 @@ import 'package:record/record.dart';
 import '../../providers/selected_device_provider.dart';
 import '../../repositories/recorder_repository.dart';
 
-class DeviceSelector extends ConsumerWidget {
+class DeviceSelector extends ConsumerStatefulWidget {
   final RecorderRepository recorder;
   const DeviceSelector({super.key, required this.recorder});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final List<InputDevice> devices = recorder.devices;
+  ConsumerState<DeviceSelector> createState() => _DeviceSelectorState();
+}
+
+class _DeviceSelectorState extends ConsumerState<DeviceSelector> {
+  @override
+  Widget build(BuildContext context) {
+    final List<InputDevice> devices = widget.recorder.devices;
     final selectedDevice = ref.watch(selectedDeviceProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      spacing: 10,
       children: [
-        const Text('Dispositivo'),
-        Wrap(
-          spacing: 8.0,
-          children: [
-            for (var device in devices)
-              ChoiceChip(
-                label: Text(device.label),
-                selected: selectedDevice == device,
-                onSelected: (_) {
-                  ref.read(selectedDeviceProvider.notifier).state = device;
-                },
-              ),
-          ],
+        Tooltip(
+          message: 'Atualizar dispositivos',
+          child: IconButton(
+            onPressed: () async {
+              await widget.recorder.listInputDevices();
+              setState(() {});
+            },
+            icon: Icon(Icons.refresh),
+          ),
         ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Dispositivo'),
+              _selectedList(devices, selectedDevice, ref),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Wrap _selectedList(
+    List<InputDevice> devices,
+    InputDevice? selectedDevice,
+    WidgetRef ref,
+  ) {
+    return Wrap(
+      spacing: 8.0,
+      children: [
+        for (var device in devices)
+          ChoiceChip(
+            label: Text(device.label),
+            selected: selectedDevice == device,
+            onSelected: (_) {
+              ref.read(selectedDeviceProvider.notifier).state = device;
+            },
+          ),
       ],
     );
   }

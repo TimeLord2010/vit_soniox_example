@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soniox_sandbox/components/configuration/context/context_controls.dart';
 import 'package:soniox_sandbox/components/configuration/device_selector.dart';
 import 'package:soniox_sandbox/components/configuration/endpoint/endpoint_controls.dart';
 import 'package:soniox_sandbox/components/configuration/language/language_controls.dart';
@@ -15,16 +16,26 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(title: const Text('Configurações')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(10.0),
         child: Column(
           crossAxisAlignment: .start,
           spacing: 20,
           children: [
-            DeviceSelector(recorder: recorder),
-            Row(spacing: 20, children: const [DiarizationSwitch()]),
-            EndpointControls(),
-            LanguageControls(),
+            Row(
+              children: [
+                Expanded(child: DeviceSelector(recorder: recorder)),
+                DiarizationSwitch(),
+              ],
+            ),
+            Row(
+              spacing: 20,
+              children: [
+                Expanded(child: EndpointControls()),
+                Expanded(child: LanguageControls()),
+              ],
+            ),
+            ContextControls(),
           ],
         ),
       ),

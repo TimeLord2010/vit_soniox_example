@@ -1,10 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final diarizationProvider = StateProvider<bool>((ref) => false);
+final diarizationProvider = StateProvider<bool>((_) => false);
 
-final endpointDetectionProvider = StateProvider<bool>((ref) => false);
+// Endpoint providers
+final endpointDetectionProvider = StateProvider<bool>((_) => false);
+final maxIntervalProvider = StateProvider<double>((_) => 1000);
 
-final maxIntervalProvider = StateProvider<double>((ref) => 1000);
+// Language providers
+final languagesProvider = StateProvider<List<String>>((_) => []);
+final languageStrictProvider = StateProvider<bool>((_) => false);
 
-final languagesProvider = StateProvider<List<String>>((ref) => []);
-final languageStrictProvider = StateProvider<bool>((ref) => false);
+// Context providers
+final textProvider = StateProvider<String>((_) => '');
+final termsProvider = StateProvider<List<String>>((_) => []);

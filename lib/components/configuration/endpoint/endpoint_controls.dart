@@ -13,22 +13,38 @@ class EndpointControls extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return VitCard(
       title: 'Fim de fala',
-      child: Row(
-        spacing: 30,
-        crossAxisAlignment: .center,
-        children: [
-          EndpointDetectionSwitch(),
-          AnimatedCrossFade(
-            crossFadeState: ref.watch(endpointDetectionProvider)
-                ? .showFirst
-                : .showSecond,
-            duration: const Duration(milliseconds: 300),
-            sizeCurve: Curves.decelerate,
-            firstChild: EndpointMaxDelaySlider(),
-            secondChild: const SizedBox.shrink(),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          var isWide = constraints.maxWidth > 650;
+          if (isWide) {
+            return _wideLayout(ref);
+          }
+          return Column(
+            spacing: 10,
+            children: [EndpointDetectionSwitch(), _endpointSlider(ref)],
+          );
+        },
       ),
+    );
+  }
+
+  Row _wideLayout(WidgetRef ref) {
+    return Row(
+      spacing: 30,
+      crossAxisAlignment: .center,
+      children: [EndpointDetectionSwitch(), _endpointSlider(ref)],
+    );
+  }
+
+  AnimatedCrossFade _endpointSlider(WidgetRef ref) {
+    return AnimatedCrossFade(
+      crossFadeState: ref.watch(endpointDetectionProvider)
+          ? .showFirst
+          : .showSecond,
+      duration: const Duration(milliseconds: 300),
+      sizeCurve: Curves.decelerate,
+      firstChild: EndpointMaxDelaySlider(),
+      secondChild: const SizedBox.shrink(),
     );
   }
 }
