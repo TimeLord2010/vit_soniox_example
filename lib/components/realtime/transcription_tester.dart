@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:soniox_sandbox/components/configuration/settings_page.dart';
 import 'package:soniox_sandbox/components/realtime/transcription_viewer.dart';
+import 'package:soniox_sandbox/l10n/app_localizations.dart';
 import 'package:soniox_sandbox/providers/configuration_providers.dart';
 import 'package:soniox_sandbox/repositories/soniox_websocket_impl.dart';
 import 'package:vit_soniox/vit_soniox.dart';
@@ -59,7 +60,7 @@ class _State extends ConsumerState<TranscriptionTester> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Testador de transcrição'),
+        title: Text(AppLocalizations.of(context)!.title),
         actions: [
           _apiKeyButton(),
           Gap(5),
@@ -101,7 +102,7 @@ class _State extends ConsumerState<TranscriptionTester> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Transcrição',
+          AppLocalizations.of(context)!.transcription,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
@@ -121,7 +122,7 @@ class _State extends ConsumerState<TranscriptionTester> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Eventos do WebSocket',
+          AppLocalizations.of(context)!.websocketEvents,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
@@ -160,13 +161,13 @@ class _State extends ConsumerState<TranscriptionTester> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text('Mudar chave do soniox'),
+        title: Text(AppLocalizations.of(context)!.changeKey),
         contentPadding: EdgeInsets.zero,
         content: const SonioxKeySelector(),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Fechar'),
+            child: Text(AppLocalizations.of(context)!.close),
           ),
         ],
       ),

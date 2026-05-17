@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart';
+import 'package:soniox_sandbox/l10n/app_localizations.dart';
 
 import '../../providers/selected_device_provider.dart';
 import '../../repositories/recorder_repository.dart';
@@ -35,7 +36,7 @@ class _DeviceSelectorState extends ConsumerState<DeviceSelector> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Dispositivo'),
+              Text(AppLocalizations.of(context)!.device),
               _selectedList(devices, selectedDevice, ref),
             ],
           ),

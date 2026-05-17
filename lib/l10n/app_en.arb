@@ -1,0 +1,16 @@
+{
+  "title": "Soniox tester",
+  "changeKey": "Change soniox key",
+  "close": "Close",
+  "settings": "Settings",
+  "maxInterval": "Maximum interval",
+  "device": "Device",
+  "transcription": "Transcription",
+  "websocketEvents": "WebSocket events",
+  "language": "Language",
+  "strictLanguage": "Strict language",
+  "identification": "Identification",
+  "diarization": "Diarization",
+  "endpointDetection": "Endpoint detection",
+  "key": "Api Key"
+}

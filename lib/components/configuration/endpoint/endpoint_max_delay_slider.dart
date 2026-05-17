@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soniox_sandbox/l10n/app_localizations.dart';
 
 import '../../../providers/configuration_providers.dart';
 
@@ -11,7 +12,7 @@ class EndpointMaxDelaySlider extends ConsumerWidget {
     final maxInterval = ref.watch(maxIntervalProvider);
     return Row(
       children: [
-        const Text('Intervalo máximo'),
+        Text(AppLocalizations.of(context)!.maxInterval),
         SizedBox(
           width: 200,
           child: Slider(

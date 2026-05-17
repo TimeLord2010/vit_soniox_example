@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soniox_sandbox/l10n/app_localizations.dart';
 
 import '../local_storage.dart';
 import '../providers/soniox_key_provider.dart';
@@ -62,7 +63,9 @@ class _SonioxKeySelectorState extends ConsumerState<SonioxKeySelector> {
           Expanded(
             child: TextField(
               controller: _controller,
-              decoration: const InputDecoration(labelText: 'Chave'),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)?.key ?? 'Chave',
+              ),
             ),
           ),
           _saveSonioxKeyButton(),

@@ -1,0 +1,16 @@
+{
+  "title": "Testador de transcrição",
+  "changeKey": "Mudar chave do soniox",
+  "close": "Fechar",
+  "settings": "Configurações",
+  "maxInterval": "Intervalo máximo",
+  "device": "Dispositivo",
+  "transcription": "Transcrição",
+  "websocketEvents": "Eventos do WebSocket",
+  "language": "Língua",
+  "strictLanguage": "Língua estrita",
+  "identification": "Identificação",
+  "diarization": "Diarização",
+  "endpointDetection": "Detecção de fim de fala",
+  "key": "Chave de api"
+}
