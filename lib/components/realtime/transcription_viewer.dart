@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:soniox_sandbox/data/soniox_transcription.dart';
+import 'package:vit_soniox/vit_soniox.dart';
 
 class TranscriptionViewer extends StatefulWidget {
   const TranscriptionViewer({super.key, required this.transcriptionStream});
@@ -99,7 +99,12 @@ class _TranscriptionViewerState extends State<TranscriptionViewer> {
       final color = token.speaker != null
           ? _colorForSpeaker(token.speaker!)
           : const Color(0xFF000000);
-      spans.add(TextSpan(text: token.text, style: TextStyle(color: color)));
+      spans.add(
+        TextSpan(
+          text: token.text,
+          style: TextStyle(color: color),
+        ),
+      );
     }
 
     for (final token in _nonFinalTokens) {

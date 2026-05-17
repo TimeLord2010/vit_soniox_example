@@ -6,13 +6,13 @@ import 'package:gap/gap.dart';
 import 'package:soniox_sandbox/components/configuration/settings_page.dart';
 import 'package:soniox_sandbox/components/realtime/transcription_viewer.dart';
 import 'package:soniox_sandbox/providers/configuration_providers.dart';
+import 'package:soniox_sandbox/repositories/soniox_websocket_impl.dart';
+import 'package:vit_soniox/vit_soniox.dart';
 
-import '../../data/soniox_session_config.dart';
 import '../../local_storage.dart';
 import '../../providers/selected_device_provider.dart';
 import '../../providers/soniox_key_provider.dart';
 import '../../repositories/recorder_repository.dart';
-import '../../repositories/soniox_websocket.dart';
 import '../soniox_key_selector.dart';
 import 'events_list.dart';
 
@@ -52,7 +52,6 @@ class _State extends ConsumerState<TranscriptionTester> {
 
   @override
   void dispose() {
-    _webSocket?.dispose();
     super.dispose();
   }
 
@@ -196,13 +195,12 @@ class _State extends ConsumerState<TranscriptionTester> {
     _recorder.stop();
     _recorder.reset();
     _webSocket?.disconnect();
-    _webSocket?.dispose();
     _webSocket = null;
     setState(() {});
   }
 
   void _connect(String savedKey) {
-    _webSocket?.dispose();
+    _webSocket?.disconnect();
 
     List<String> languages = ref.read(languagesProvider);
     bool languageStrict = languages.isNotEmpty
@@ -224,8 +222,13 @@ class _State extends ConsumerState<TranscriptionTester> {
       ),
     );
 
-    var soniox = _webSocket = SonioxWebsocket(sonioxSessionConfig);
-    soniox.addListener(() => setState(() {}));
+    var soniox = _webSocket = SonioxWebsocket(
+      sonioxSessionConfig,
+      websocket: SonioxWebsocketImpl(),
+    );
+    soniox.connectionStream.listen((data) {
+      setState(() {});
+    });
     soniox.connect();
     setState(() {});
     _recorder.reset();

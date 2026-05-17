@@ -453,6 +453,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  vit_soniox:
+    dependency: "direct main"
+    description:
+      path: "../vit_soniox"
+      relative: true
+    source: path
+    version: "1.0.0"
   vm_service:
     dependency: transitive
     description:
